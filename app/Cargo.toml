@@ -1,0 +1,15 @@
+[package]
+name = "mouse33"
+version = "1.0.0"
+edition = "2021"
+description = "Mouse 33 - an ad-free, offline settings app for the Mouse 33 (Logitech G305 board)"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+hidpp = { path = "../hidpp" }

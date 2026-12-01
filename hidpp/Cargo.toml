@@ -1,0 +1,8 @@
+[package]
+name = "hidpp"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+hidapi = { version = "2.6", default-features = false, features = ["windows-native"] }
+serde = { version = "1", features = ["derive"] }

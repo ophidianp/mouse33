@@ -1,0 +1,17 @@
+{
+  "name": "mouse33-companion",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Build-time helpers only: vendors three.js, fonts and the unpacked 3D model into ui/. Nothing here ships as a dependency.",
+  "scripts": {
+    "vendor": "node tools/vendor.mjs",
+    "preview": "python -m http.server 5191 -d ui"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.1.1",
+    "@fontsource-variable/inter-tight": "^5.1.1",
+    "@fontsource-variable/jetbrains-mono": "^5.1.2",
+    "@gltf-transform/cli": "^4.1.1",
+    "three": "^0.171.0"
+  }
+}
