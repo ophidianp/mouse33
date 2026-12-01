@@ -6,6 +6,8 @@ A lightweight (~33 g) skeleton shell for the Logitech G305. Five printed parts r
 
 **Site:** https://ophidianp.github.io/mouse33/
 
+**Windows app:** an ad-free, offline settings app for the mouse. [Download 1.0.0](https://github.com/ophidianp/mouse33/releases/tag/v1.0.0), source on the [`app` branch](https://github.com/ophidianp/mouse33/tree/app).
+
 - `files/`: the STL files (cleaned-up front and back), plus `mouse33_stl.zip` with all of them
 - `img/`: Blender renders used on the site
 
