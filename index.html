@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mouse 33</title>
-<meta name="description" content="Mouse 33: a ~33 g skeleton shell for the Logitech G305. Free STL files under CC BY-SA.">
+<meta name="description" content="Mouse 33: a ~33 g skeleton shell for the Logitech G305. Free STL files under CC BY-SA, and an ad-free Windows settings app.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
@@ -275,6 +275,47 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .others{margin-top:clamp(120px,12vw,180px);padding-block:56px clamp(120px,12vw,180px);border-top:1px solid var(--line)}
 .others .card .ph{aspect-ratio:16/9}
 
+/* desktop app */
+.app{background:var(--bg-2)}
+.app-dl{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.app-dl .fine{font-size:13px;color:var(--mute);margin:0;max-width:44ch}
+.win{position:relative;border-radius:18px;overflow:hidden;background:#0A0B0F;border:1px solid #22252D;box-shadow:var(--shadow)}
+.win img{display:block;width:100%;height:auto}
+.win.big{margin-bottom:clamp(72px,8vw,112px)}
+.afeat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--line)}
+.afeat div{padding:30px 28px 30px 0;border-bottom:1px solid var(--line)}
+.afeat h3{font-size:19px;display:flex;align-items:center;gap:10px}
+.afeat h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue);flex:none}
+.afeat p{margin:8px 0 0;font-size:15px;color:var(--mute)}
+@media (max-width:900px){.afeat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.afeat{grid-template-columns:1fr}.afeat div{padding-right:0}}
+.split{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:64px;align-items:center;margin-top:clamp(96px,10vw,150px)}
+.split.flip{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.split.flip .win{order:2}
+.split>div:not(.win){display:flex;flex-direction:column;gap:16px;min-width:0}
+.split h3{font-family:var(--f-disp);font-size:clamp(28px,3.2vw,44px);letter-spacing:-.035em;line-height:1.05}
+.split p{margin:0;color:var(--mute);font-size:17px;max-width:44ch}
+@media (max-width:900px){.split,.split.flip{grid-template-columns:1fr;gap:32px}.split.flip .win{order:0}}
+.vec{margin-top:clamp(110px,12vw,180px);border-radius:28px;background:#0A0B0F;color:#F1F2F5;padding:clamp(28px,5vw,64px);display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(32px,5vw,72px);align-items:center;overflow:hidden;position:relative}
+.vec::before{content:"";position:absolute;inset:auto -20% -60% 30%;height:120%;background:radial-gradient(closest-side,rgba(88,114,242,.28),transparent);pointer-events:none}
+.vec>*{position:relative;min-width:0}
+.vec .eyebrow{color:#8196FF}
+.vec h3{font-family:var(--f-disp);font-size:clamp(40px,5.4vw,76px);letter-spacing:-.04em;line-height:.95;margin:16px 0 0}
+.vec p{color:#8D9099;font-size:17px;margin:20px 0 0;max-width:46ch}
+.vec ul{list-style:none;padding:0;margin:28px 0 0;display:flex;flex-direction:column;gap:12px;font-size:15px;color:#C9CBD2}
+.vec li{display:flex;gap:12px}
+.vec li::before{content:"";flex:none;width:16px;height:16px;margin-top:4px;border-radius:50%;background:#5872F2;box-shadow:inset 0 0 0 5px #161D44}
+.vec .shot{border-radius:18px;overflow:hidden;border:1px solid #22252D;max-width:440px;justify-self:center;width:100%}
+.vec .shot img{display:block;width:100%;height:auto}
+.vec .fine{font-size:13px;color:#8D9099;margin-top:22px}
+.vec .fine a{color:#8196FF;text-underline-offset:3px;text-decoration:underline}
+@media (max-width:900px){.vec{grid-template-columns:1fr}}
+.safe{margin-top:clamp(110px,12vw,180px)}
+.safe .specgrid dd{font-family:var(--f-ui);font-size:15px;color:var(--mute);line-height:1.5}
+.safe .specgrid dt{font-size:15px;color:var(--ink);font-weight:600}
+.app-end{margin-top:clamp(96px,10vw,150px);display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:40px}
+.app-end h3{font-family:var(--f-disp);font-size:clamp(26px,3vw,40px);letter-spacing:-.03em}
+
 /* view transitions between home and product pages */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.45s;animation-timing-function:cubic-bezier(.2,.7,.1,1)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
@@ -311,6 +352,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <a href="#inside" data-nav="inside">Inside</a>
       <a href="#versions" data-nav="versions">Build</a>
       <a href="#specs" data-nav="specs">Specs</a>
+      <a href="#app" data-nav="app">App</a>
       <a href="#alpha" data-nav="alpha">Files</a>
     </nav>
     <div class="tools">
@@ -347,8 +389,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       </div>
     </div>
     <div class="marq" aria-hidden="true"><div class="track">
-      <span>~33 grams</span><span>HERO sensor</span><span>Lightspeed wireless</span><span>5 printed parts</span><span>D2FC-F-7N switches</span><span>Open skeleton frame</span><span>CC BY-SA</span>
-      <span>~33 grams</span><span>HERO sensor</span><span>Lightspeed wireless</span><span>5 printed parts</span><span>D2FC-F-7N switches</span><span>Open skeleton frame</span><span>CC BY-SA</span>
+      <span>~33 grams</span><span>HERO sensor</span><span>Lightspeed wireless</span><span>5 printed parts</span><span>D2FC-F-7N switches</span><span>Open skeleton frame</span><span>Windows app</span><span>CC BY-SA</span>
+      <span>~33 grams</span><span>HERO sensor</span><span>Lightspeed wireless</span><span>5 printed parts</span><span>D2FC-F-7N switches</span><span>Open skeleton frame</span><span>Windows app</span><span>CC BY-SA</span>
     </div></div>
   </section>
 
@@ -412,7 +454,73 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     </div>
   </section>
 
-  <section class="blk" style="padding-top:0">
+  <section class="blk app" id="app">
+    <div class="wrap">
+      <div class="blk-head">
+        <div><div class="eyebrow rv">Desktop app · v1.0.0</div><h2 class="rv d1">Mouse 33<br>for Windows.</h2></div>
+        <div class="app-dl rv d2">
+          <p class="lede" style="max-width:38ch">Settings for your Mouse 33 without G HUB. No ads, no account, no telemetry, and nothing is loaded from the internet.</p>
+          <div class="cta"><a class="pill blue" href="https://github.com/ophidianp/mouse33/releases/download/v1.0.0/Mouse33-1.0.0-setup.exe">Download for Windows <span class="ar">↓</span></a><a class="pill" href="https://github.com/ophidianp/mouse33/tree/app">Source code</a></div>
+          <p class="fine">Version 1.0.0 · Windows 10 and 11, 64-bit · 3.9 MB. The installer isn't code-signed yet, so Windows may warn you first: click <i>More info</i>, then <i>Run anyway</i>.</p>
+        </div>
+      </div>
+
+      <div class="win big zoom"><img src="img/app-home.webp" alt="The Mouse 33 app: the 3D model of the mouse in the middle, live DPI at bottom left, and a card with battery, report rate and DPI levels" loading="lazy"></div>
+
+      <div class="afeat rv">
+        <div><h3>DPI levels</h3><p>Up to five, from 200 to 12,000 in steps of 50, plus a startup level and a DPI-shift level. Click a level to switch to it right away.</p></div>
+        <div><h3>Report rate</h3><p>125, 250, 500 or 1000 Hz, labelled Endurance, Efficient, Balanced and Performance.</p></div>
+        <div><h3>Button remaps</h3><p>Left, right, wheel click and the DPI button. Each can be a mouse button, a DPI step, sideways scroll, a media key, a keyboard shortcut, or off.</p></div>
+        <div><h3>Battery and tray</h3><p>Percentage and voltage, worked out for a lithium or alkaline AAA. The app stays in the tray, and it can start with Windows.</p></div>
+        <div><h3>Saved on the mouse</h3><p>Settings are saved in the mouse's own memory, so they work with the app closed and on any PC. Restore factory puts the original profile back.</p></div>
+        <div><h3>The real 3D model</h3><p>Drag it around, or click a part to remap it. Parts light up as you press the real buttons, and <i>Look inside</i> takes it apart.</p></div>
+      </div>
+
+      <div class="split">
+        <div class="win rv"><img src="img/app-dpi.webp" alt="The Sensitivity section: three DPI levels, 800, 1600 and 3200, with the startup and DPI-shift levels marked" loading="lazy"></div>
+        <div class="rv d1"><div class="eyebrow">Sensitivity</div><h3>Set your DPI and feel it right away.</h3><p>Dragging a level changes the mouse's DPI as you drag, so you can try a value before you save it. The live DPI readout follows the DPI button on the mouse.</p></div>
+      </div>
+      <div class="split flip">
+        <div class="win rv"><img src="img/app-buttons.webp" alt="The Buttons section: left click, right click, wheel click and DPI button, each with its current action" loading="lazy"></div>
+        <div class="rv d1"><div class="eyebrow">Buttons</div><h3>Click the part, pick what it does.</h3><p>Click a pad, the wheel or the DPI button on the model, or choose it from the list. The G305's hidden back and forward slots are never shown or changed.</p></div>
+      </div>
+
+      <div class="vec rv">
+        <div>
+          <div class="eyebrow">Vector 33</div>
+          <h3>Flick evenly<br>in every direction.</h3>
+          <p>A two-minute flick drill. It checks whether your flicks go further to the left than the right, further up than down, or drift at an angle. Then it can even that out in Raw Accel.</p>
+          <ul>
+            <li>Flick to dots in eight directions. A chart shows how far your flicks reach in each one, and how much of the difference could just be chance.</li>
+            <li>It only suggests a change when the difference is clearly bigger than normal flick-to-flick variation. Add more flicks if it isn't sure yet.</li>
+            <li>Changes go into Raw Accel's own settings file through Raw Accel's own writer. Your file is backed up first, and Undo puts it back.</li>
+            <li>It doesn't touch games or send fake input. The correction happens in Raw Accel, a signed driver you install yourself.</li>
+          </ul>
+          <p class="fine">Needs <a href="https://github.com/a1xd/rawaccel/releases/latest">Raw Accel</a> (free). Without it, the drill still shows your results.</p>
+        </div>
+        <div class="shot"><img src="img/app-vector.webp" alt="Vector 33 results: a chart of flick reach in eight directions, a 6% biggest gap, and suggested Raw Accel values with an Apply button" loading="lazy"></div>
+      </div>
+
+      <div class="safe">
+        <div class="blk-head" style="margin-bottom:40px"><div><div class="eyebrow rv">Safety</div><h2 class="rv d1" style="font-size:clamp(30px,3.6vw,48px)">Careful with your mouse.</h2></div></div>
+        <dl class="specgrid rv" style="margin:0">
+          <div><dt>Stays away from G HUB</dt><dd>If G HUB is running, the app doesn't connect to the receiver at all until you quit it.</dd></div>
+          <div><dt>Backs up before saving</dt><dd>Every part of the mouse's memory it's about to change is copied to your PC first.</dd></div>
+          <div><dt>Checks every write</dt><dd>Everything it writes is read back and compared. If anything looks wrong, it switches to read-only and says why.</dd></div>
+          <div><dt>Leaves the factory profile alone</dt><dd>The mouse's read-only memory is never written, and there are no firmware updates.</dd></div>
+          <div><dt>Keeps left click</dt><dd>It won't save a setup that leaves no button doing left click.</dd></div>
+          <div><dt>Works offline</dt><dd>The app blocks all network requests. Even the 3D model and fonts are built in.</dd></div>
+        </dl>
+      </div>
+
+      <div class="app-end rv">
+        <h3>Ready when your mouse is.</h3>
+        <div class="cta"><a class="pill blue" href="https://github.com/ophidianp/mouse33/releases/download/v1.0.0/Mouse33-1.0.0-setup.exe">Download v1.0.0 <span class="ar">↓</span></a><a class="pill" href="https://github.com/ophidianp/mouse33/releases/tag/v1.0.0">Release notes</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk">
     <div class="wrap close">
       <div class="eyebrow rv">Free and open</div>
       <h2 class="rv d1">Print your own tonight.</h2>
