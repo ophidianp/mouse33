@@ -275,6 +275,18 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .others{margin-top:clamp(120px,12vw,180px);padding-block:56px clamp(120px,12vw,180px);border-top:1px solid var(--line)}
 .others .card .ph{aspect-ratio:16/9}
 
+/* films */
+.film{padding-block:clamp(110px,12vw,170px) 0}
+.vid{position:relative;border-radius:var(--r);overflow:hidden;background:#0A0B0F;border:1px solid var(--line);box-shadow:var(--shadow);aspect-ratio:16/9}
+.vid video{display:block;width:100%;height:100%;object-fit:contain;background:#0A0B0F}
+.vid .play{position:absolute;inset:0;margin:auto;width:clamp(64px,8vw,96px);height:clamp(64px,8vw,96px);border-radius:50%;border:0;background:var(--blue);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 20px 50px -12px rgba(88,114,242,.65);transition:transform .3s var(--ease),opacity .3s var(--ease),background .25s}
+.vid .play:hover{transform:scale(1.07);background:var(--blue-ink)}
+.vid .play svg{width:38%;height:38%;margin-left:6%}
+.vid .len{position:absolute;left:16px;bottom:14px;font-family:var(--f-mono);font-size:12px;color:#C9CBD2;background:rgba(10,11,15,.72);border:1px solid #22252D;border-radius:7px;padding:4px 9px;pointer-events:none;transition:opacity .3s}
+.vid.on .play,.vid.on .len{opacity:0;pointer-events:none}
+.tour{margin-top:clamp(96px,10vw,150px);display:flex;flex-direction:column;gap:18px}
+.tour .cap{margin:0;font-size:15px;color:var(--mute)}
+
 /* desktop app */
 .th-dk{display:none!important}
 :root[data-theme="dark"] .th-dk{display:block!important} :root[data-theme="dark"] .th-lt{display:none!important}
@@ -396,6 +408,16 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     </div></div>
   </section>
 
+  <section class="film" id="film">
+    <div class="wrap">
+      <div class="blk-head" style="margin-bottom:44px">
+        <div><div class="eyebrow rv">Film · 1 minute</div><h2 class="rv d1">See it in a minute.</h2></div>
+        <p class="lede rv d2" style="max-width:34ch">From a stock G305 to around 33 grams, taken apart in 3D.</p>
+      </div>
+      <div class="vid rv"><video preload="none" playsinline poster="video/mouse33-mouse.webp" aria-label="Mouse 33 launch film"><source src="video/mouse33-mouse.mp4" type="video/mp4"></video><button class="play" type="button" aria-label="Play the Mouse 33 film"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></button><span class="len">1:00</span></div>
+    </div>
+  </section>
+
   <section class="tear" id="inside">
     <div class="pin"><div class="wrap grid">
       <div>
@@ -476,6 +498,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <div><h3>Battery and tray</h3><p>Percentage and voltage, worked out for a lithium or alkaline AAA. The app stays in the tray, and it can start with Windows.</p></div>
         <div><h3>Saved on the mouse</h3><p>Settings are saved in the mouse's own memory, so they work with the app closed and on any PC. Restore factory puts the original profile back.</p></div>
         <div><h3>The real 3D model</h3><p>Drag it around, or click a part to remap it. Parts light up as you press the real buttons, and <i>Look inside</i> takes it apart.</p></div>
+      </div>
+
+      <div class="tour rv">
+        <div class="vid"><video preload="none" playsinline poster="video/mouse33-app.webp" aria-label="Mouse 33 app tour"><source src="video/mouse33-app.mp4" type="video/mp4"></video><button class="play" type="button" aria-label="Play the app tour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></button><span class="len">0:30</span></div>
+        <p class="cap">A 30-second tour: DPI levels, button remaps and Vector 33.</p>
       </div>
 
       <div class="split">
@@ -679,6 +706,14 @@ addEventListener("hashchange", route);
 addEventListener("scroll", onScroll, {passive:true});
 addEventListener("resize", onTear);
 route(); setStep(0, 0);
+
+/* films: click to play, native controls once started */
+document.querySelectorAll(".vid").forEach(box => {
+  const v = box.querySelector("video"), b = box.querySelector(".play");
+  b.addEventListener("click", () => { document.querySelectorAll(".vid video").forEach(o => o !== v && o.pause()); v.controls = true; v.play(); });
+  v.addEventListener("play", () => box.classList.add("on"));
+  v.addEventListener("ended", () => { box.classList.remove("on"); v.controls = false; v.load(); });
+});
 
 /* first-visit preloader: the logo fills in, then the page fades up */
 if (root.classList.contains("preload")) {
