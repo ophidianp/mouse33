@@ -170,10 +170,13 @@ function fitGains(ok) {
 /**
  * Directional gains and the Raw Accel values that even them out.
  * Right is the reference: left is matched to right, down to right, up to down. That way the
- * overall feel stays put and only the uneven directions move. A difference under 2.5 standard
- * errors (or under 3% / 0.75 degrees) is treated as noise and left alone.
+ * overall feel stays put and only the uneven directions move.
+ * Normal mode: a difference under 2.5 standard errors (or under 3% / 0.75 degrees) is left alone.
+ * Fine-tune mode (`fine`): every measured gap is applied, scaled by how sure it is
+ * (weight = gap^2 / (gap^2 + SE^2)), so clear gaps get nearly the full fix and noisy ones a small
+ * nudge. Repeating drill -> apply keeps tightening it.
  */
-export function fitVector(rawTrials, cur, rotSign = 1) {
+export function fitVector(rawTrials, cur, rotSign = 1, fine = false) {
   const lev = levelDistance(rawTrials);
   const trials = lev.trials;
   const ok = trials.filter((t) => t.ok);
@@ -188,15 +191,28 @@ export function fitVector(rawTrials, cur, rotSign = 1) {
   // reach = gx*cos^2 + gy*sin^2 (in logs), fitted by least squares for the four sides at once.
   const g = fitGains(ok);
   out.gains = g;
+  out.fine = fine;
   const step = (a, b) => {
     const raw = g[a].lg - g[b].lg;
     const se = Math.sqrt(Math.max(0, g.cov[a][a] + g.cov[b][b] - 2 * g.cov[a][b]));
-    const real = out.enough && g[a].n >= 3 && g[b].n >= 3 && Math.abs(raw) > SURE * se && Math.abs(raw) > Math.log(1.03);
-    return { raw, se, real, apply: real ? clamp(raw * SHRINK, -MAX_STEP, MAX_STEP) : 0 };
+    const seen = out.enough && g[a].n >= 3 && g[b].n >= 3;
+    const sure = seen && Math.abs(raw) > SURE * se && Math.abs(raw) > Math.log(1.03);
+    let apply = 0, weight = 0;
+    if (fine && seen) {
+      weight = (raw * raw) / (raw * raw + se * se);
+      if (Math.abs(raw * weight) > Math.log(1.005)) apply = clamp(raw * weight, -MAX_STEP, MAX_STEP);
+    } else if (sure) { weight = SHRINK; apply = clamp(raw * SHRINK, -MAX_STEP, MAX_STEP); }
+    return { raw, se, sure, weight, real: apply !== 0, apply };
   };
   const lr = step("R", "L"), yx = step("R", "D"), ud = step("D", "U");
-  const rotReal = out.enough && Math.abs(out.theta) > SURE * out.thetaSE && Math.abs(out.theta) > 0.75;
-  const rotStep = rotReal ? clamp(-out.theta * SHRINK, -MAX_ROT_STEP, MAX_ROT_STEP) * rotSign : 0;
+  const th = out.theta, tse = out.thetaSE;
+  const rotSure = out.enough && Math.abs(th) > SURE * tse && Math.abs(th) > 0.75;
+  let rotW = 0, rotStep = 0;
+  if (fine && out.enough) {
+    rotW = (th * th) / (th * th + tse * tse);
+    if (Math.abs(th * rotW) > 0.1) rotStep = clamp(-th * rotW, -MAX_ROT_STEP, MAX_ROT_STEP) * rotSign;
+  } else if (rotSure) { rotW = SHRINK; rotStep = clamp(-th * SHRINK, -MAX_ROT_STEP, MAX_ROT_STEP) * rotSign; }
+  const rotReal = rotStep !== 0;
   out.next = {
     yx: r4(clamp(cur.yx * Math.exp(yx.apply), 0.5, 2)),
     lr: r4(clamp(cur.lr * Math.exp(lr.apply), 0.5, 2)),
@@ -209,7 +225,7 @@ export function fitVector(rawTrials, cur, rotSign = 1) {
     { id: "lr", name: "Left vs right", what: lr.raw < 0 ? `left flicks go ${pct(lr.raw)}% further than right` : `left flicks fall ${pct(lr.raw)}% short of right`, ...lr, cur: cur.lr, next: out.next.lr },
     { id: "ud", name: "Up vs down", what: ud.raw < 0 ? `up flicks go ${pct(ud.raw)}% further than down` : `up flicks fall ${pct(ud.raw)}% short of down`, ...ud, cur: cur.ud, next: out.next.ud },
     { id: "yx", name: "Vertical vs horizontal", what: yx.raw < 0 ? `vertical flicks go ${pct(yx.raw)}% further than horizontal` : `vertical flicks fall ${pct(yx.raw)}% short of horizontal`, ...yx, cur: cur.yx, next: out.next.yx },
-    { id: "rot", name: "Angle drift", what: `flicks drift ${Math.abs(out.theta).toFixed(1)}° ${out.theta > 0 ? "clockwise" : "anticlockwise"}`, raw: out.theta, se: out.thetaSE, real: rotReal, cur: cur.rot, next: out.next.rot, unit: "°" },
+    { id: "rot", name: "Angle drift", what: `flicks drift ${Math.abs(out.theta).toFixed(1)}° ${out.theta > 0 ? "clockwise" : "anticlockwise"}`, raw: out.theta, se: out.thetaSE, sure: rotSure, weight: rotW, real: rotReal, cur: cur.rot, next: out.next.rot, unit: "°" },
   ];
   out.changed = out.rows.some((r) => r.real);
   out.ingameY = r4(Math.exp(yx.apply)); // for games with a vertical multiplier
@@ -227,7 +243,7 @@ export function unevenness(fit) {
 
 function planTrials(reps) {
   const list = [];
-  for (let r = 0; r < reps; r++) for (let k = 0; k < DIRS; k++) list.push({ a: (k * 2 * Math.PI) / DIRS, f: 0.8 + Math.random() * 0.4 });
+  for (let r = 0; r < reps; r++) for (let k = 0; k < DIRS; k++) list.push({ a: (k * 2 * Math.PI) / DIRS, f: 1 }); // one distance: hands learn it fast, so flicks vary less
   for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
   return list;
 }
@@ -439,6 +455,9 @@ export function initVector({ invoke, toast, confirmBox, getDpi }) {
   const sameVals = (a, b) => ["yx", "lr", "ud", "rot"].every((k) => Math.abs(a[k] - b[k]) < 1e-6);
   let rotSign = 1;
   try { rotSign = Number(localStorage.getItem("m33-rotsign")) === -1 ? -1 : 1; } catch (e) {}
+  // fine-tune: apply small gaps too, weighted by how sure they are (on unless turned off)
+  let fine = true;
+  try { fine = localStorage.getItem("m33-finetune") !== "0"; } catch (e) {}
 
   const cur = () => V?.rawaccel?.values ?? { yx: 1, lr: 1, ud: 1, rot: 0 };
   const countsPerCm = () => ((getDpi() || 1600) * (V?.rawaccel?.sens || 1)) / 2.54;
@@ -505,7 +524,12 @@ export function initVector({ invoke, toast, confirmBox, getDpi }) {
     else if (!fit.changed && (u.gap >= 3 || Math.abs(fit.theta) >= 0.75)) {
       sum.append(mk("p", "note info", `No clear difference yet. With ${fit.used} flicks, a gap this size can come from normal flick-to-flick variation. Add more flicks to tell for sure.`));
     } else if (!fit.changed) sum.append(mk("p", "note info", "Your flicks look even. Nothing to change."));
-    if (canAdd && fit.used < 160) {
+    else if (fit.fine && fit.rows.some((r) => r.real && !r.sure)) {
+      sum.append(mk("p", "note info", fit.used < 192
+        ? "Fine-tune is on, so small gaps get fixed too, scaled by how sure each one is. At this many flicks a fix can still be a few % off. Add flicks first for a steadier one."
+        : "Fine-tune is on, so small gaps get fixed too, scaled by how sure each one is. Apply, then run it again to keep tightening."));
+    }
+    if (canAdd && fit.used < (fit.fine ? 320 : 160)) {
       const more = btn("pill sm", `Add ${REPS * DIRS} more flicks `, () => drill(true));
       more.append(mk("span", "ar", "→"));
       sum.append(more);
@@ -519,7 +543,8 @@ export function initVector({ invoke, toast, confirmBox, getDpi }) {
       const tr = mk("tr");
       const name = mk("td");
       const small = Math.abs(r.raw) < (r.unit ? 0.3 : Math.log(1.02));
-      name.append(mk("b", null, r.name), mk("small", null, r.real ? r.what : small ? "even" : `${r.what}, but that could be chance`));
+      const txt = r.real ? (r.sure ? r.what : `${r.what}. Not certain, so applied at ${Math.round(r.weight * 100)}%`) : small ? "even" : `${r.what}, but that could be chance`;
+      name.append(mk("b", null, r.name), mk("small", null, txt));
       const val = mk("td");
       const f = (x) => (r.unit ? `${x}${r.unit}` : String(Math.round(x * 1000) / 1000));
       if (r.real && r.next !== r.cur) val.append(mk("span", "vt-old", f(r.cur)), mk("span", "vt-ar", "→"), mk("b", null, f(r.next)));
@@ -540,6 +565,14 @@ export function initVector({ invoke, toast, confirmBox, getDpi }) {
       const v = fit.next;
       navigator.clipboard?.writeText(`Y/X ${v.yx}\nL/R ${v.lr}\nU/D ${v.ud}\nRotation ${v.rot}`).then(() => toast("Copied."), () => toast("Couldn't copy."));
     }));
+    const ft = btn("pill sm", `Fine-tune: ${fine ? "on" : "off"}`, () => {
+      fine = !fine;
+      try { localStorage.setItem("m33-finetune", fine ? "1" : "0"); } catch (e) {}
+      if (trials && trialsAt && sameVals(trialsAt, cur())) fit = fitVector(trials, cur(), rotSign, fine);
+      renderResult();
+    });
+    ft.title = "On: small gaps are fixed too, scaled by how sure each one is. Off: only clear gaps are fixed.";
+    act.append(ft);
     if (before) act.append(btn("pill sm", "Check it", recheck), btn("pill sm", "Undo", () => apply(before, true)));
     res.append(act);
     if (fit.changed && fit.rows.find((r) => r.id === "yx").real) {
@@ -553,7 +586,7 @@ export function initVector({ invoke, toast, confirmBox, getDpi }) {
     if (!res) return;
     trials = more && trials ? trials.concat(res) : res;
     trialsAt = { ...cur() };
-    fit = fitVector(trials, cur(), rotSign);
+    fit = fitVector(trials, cur(), rotSign, fine);
     before = null;
     renderLink();
     renderResult();
@@ -591,7 +624,7 @@ export function initVector({ invoke, toast, confirmBox, getDpi }) {
     const res = await runDrill({ reps: CHECK_REPS, countsPerCm: countsPerCm(), title: "Quick check" });
     if (!res) return;
     const was = unevenness(fit), wasTheta = fit.theta;
-    const now = fitVector(res, cur(), rotSign);
+    const now = fitVector(res, cur(), rotSign, fine);
     const after = unevenness(now);
     const rotChanged = Math.abs(cur().rot - before.rot) > 0.01;
     if (rotChanged && now.used >= 10 && Math.sign(now.theta) === Math.sign(wasTheta) && Math.abs(now.theta) > Math.abs(wasTheta) * 1.4) {
@@ -614,5 +647,5 @@ export function initVector({ invoke, toast, confirmBox, getDpi }) {
 
   $("vStart").onclick = () => drill(false);
   find();
-  return { refresh: () => find(), showDemo: (t) => { trials = t; trialsAt = { ...cur() }; fit = fitVector(t, cur(), rotSign); renderLink(); renderResult(); } };
+  return { refresh: () => find(), showDemo: (t) => { trials = t; trialsAt = { ...cur() }; fit = fitVector(t, cur(), rotSign, fine); renderLink(); renderResult(); } };
 }
