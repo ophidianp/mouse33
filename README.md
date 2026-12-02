@@ -3,7 +3,7 @@
 A small Windows settings app for the Mouse 33 (a G305 board in a printed frame). It replaces
 G HUB for this mouse: no ads, no account, no telemetry, nothing loaded from the network.
 
-**Download:** [Mouse 33 1.0.0 installer](https://github.com/ophidianp/mouse33/releases/tag/v1.0.0) (Windows 10/11, x64).
+**Download:** [Mouse 33 1.0.1 installer](https://github.com/ophidianp/mouse33/releases/tag/v1.0.1) (Windows 10/11, x64).
 The installer isn't code-signed, so SmartScreen may ask you to confirm ("More info" → "Run anyway").
 More about the mouse itself: https://ophidianp.github.io/mouse33/
 

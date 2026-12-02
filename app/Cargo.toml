@@ -1,6 +1,6 @@
 [package]
 name = "mouse33"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 description = "Mouse 33 - an ad-free, offline settings app for the Mouse 33 (Logitech G305 board)"
 

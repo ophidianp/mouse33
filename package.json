@@ -1,7 +1,7 @@
 {
   "name": "mouse33-companion",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Build-time helpers only: vendors three.js, fonts and the unpacked 3D model into ui/. Nothing here ships as a dependency.",
   "scripts": {
     "vendor": "node tools/vendor.mjs",
